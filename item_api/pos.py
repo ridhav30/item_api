@@ -172,6 +172,14 @@ def check_receipt(receipt):
 				return f"Each row in {field} needs {' and '.join(required)}"
 
 
+@frappe.whitelist(methods=["POST"])
+def sync_shifts():
+	"""Open and close tills: creates the POS Opening Entry and POS Closing Entry for each shift."""
+	from item_api.shifts import sync_shifts as run
+
+	return run()
+
+
 def get_user_counter():
 	"""The POS Counter whose API key made this request, if any."""
 	return frappe.db.get_value(
@@ -252,15 +260,17 @@ def create_invoice(doctype, receipt):
 			item["rate"] = flt(row["rate"])
 		doc.append("items", item)
 
-	# link to the open POS session, if any, so the sale is included in POS closing
-	if doctype == "Sales Invoice" and frappe.db.exists(
-		"POS Opening Entry", {"pos_profile": profile.name, "status": "Open", "docstatus": 1}
-	):
-		doc.is_created_using_pos = 1
+	# the sale is linked to its till here; the POS flag is set when the till is closed (see shifts.py),
+	# so a sale can sync before its opening entry and keeps its own date and time
+	doc.pos_shift = receipt.get("pos_shift")
 
 	doc.set_missing_values()
 	# set_missing_values copies update_stock from the POS Profile; the payload's value wins
 	doc.update_stock = cint(receipt.get("update_stock", 1))
+
+	# the POS worked out tax from its own copy of the template; use the same rows
+	if receipt.get("taxes"):
+		set_taxes(doc, receipt, profile)
 
 	# set_missing_values loads the profile's payment modes, so replace them with what was actually paid
 	doc.set("payments", [])
@@ -281,6 +291,26 @@ def check_masters(receipt):
 	for row in receipt["items"]:
 		if not frappe.db.exists("Item", row["item_code"]):
 			frappe.throw(_("Item {0} does not exist").format(row["item_code"]))
+
+
+def set_taxes(doc, receipt, profile):
+	cost_center = profile.get("cost_center") or frappe.get_cached_value("Company", doc.company, "cost_center")
+	doc.taxes_and_charges = receipt.get("taxes_and_charges")
+	doc.set("taxes", [])
+	for row in receipt["taxes"]:
+		doc.append(
+			"taxes",
+			{
+				"charge_type": row.get("charge_type") or "On Net Total",
+				"account_head": row["account_head"],
+				"description": row.get("description") or row["account_head"],
+				"rate": flt(row.get("rate")),
+				"tax_amount": flt(row.get("tax_amount")),
+				"row_id": row.get("row_id"),
+				"included_in_print_rate": cint(row.get("included_in_print_rate")),
+				"cost_center": row.get("cost_center") or cost_center,
+			},
+		)
 
 
 def check_payment_modes(receipt, profile):

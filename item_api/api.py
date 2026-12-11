@@ -9,7 +9,7 @@ def get_items(
 	item_code=None, item_group=None, price_list=None, start=0, page_length=100,
 	limit_start=None, limit_page_length=None, limit=None,
 ):
-	"""Return items with selling rate and barcodes.
+	"""Return items with selling rate, purchase prices and barcodes.
 
 	Guests are rejected by @frappe.whitelist(); the caller also needs read access on Item.
 	"""
@@ -29,7 +29,7 @@ def get_items(
 	items = frappe.get_list(
 		"Item",
 		filters=filters,
-		fields=["name", "item_name", "item_group", "stock_uom", "disabled"],
+		fields=["name", "item_name", "item_group", "stock_uom", "disabled", "last_purchase_rate", "valuation_rate"],
 		order_by="name asc",
 		start=max(cint(start), 0),
 		page_length=min(max(cint(page_length), 1), MAX_PAGE_LENGTH),
@@ -50,6 +50,8 @@ def get_items(
 			"uom": d.stock_uom,
 			"rate": rates.get(d.name, 0),
 			"disabled": d.disabled,
+			"last_purchase_rate": flt(d.last_purchase_rate),
+			"valuation_rate": flt(d.valuation_rate),
 			"barcodes": barcodes.get(d.name, []),
 		}
 		for d in items
