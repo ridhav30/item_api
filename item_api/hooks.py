@@ -279,3 +279,12 @@ app_license = "mit"
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+
+# POS counters
+# ------------
+_counter = "item_api.item_api.doctype.pos_counter.pos_counter"
+permission_query_conditions = {"POS Counter": f"{_counter}.get_permission_query_conditions"}
+has_permission = {"POS Counter": f"{_counter}.has_permission"}
+
+after_install = "item_api.setup.make_custom_fields"
+after_migrate = "item_api.setup.make_custom_fields"

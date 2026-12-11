@@ -1,0 +1,32 @@
+{
+ "actions": [],
+ "autoname": "field:counter_code",
+ "creation": "2026-12-11 12:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": ["counter_code", "pos_profile", "enabled", "column_break_api", "api_user", "api_key", "keys_generated_on"],
+ "fields": [
+  {"fieldname": "counter_code", "fieldtype": "Data", "label": "Counter Code", "description": "For example C1, C2. Use the same code in the POS app.", "reqd": 1, "unique": 1, "in_list_view": 1, "set_only_once": 1},
+  {"fieldname": "pos_profile", "fieldtype": "Link", "label": "POS Profile", "options": "POS Profile", "reqd": 1, "in_list_view": 1},
+  {"fieldname": "enabled", "fieldtype": "Check", "label": "Enabled", "default": "1", "in_list_view": 1},
+  {"fieldname": "column_break_api", "fieldtype": "Column Break"},
+  {"fieldname": "api_user", "fieldtype": "Link", "label": "API User", "options": "User", "read_only": 1, "no_copy": 1},
+  {"fieldname": "api_key", "fieldtype": "Data", "label": "API Key", "read_only": 1, "no_copy": 1},
+  {"fieldname": "keys_generated_on", "fieldtype": "Datetime", "label": "Keys Generated On", "read_only": 1, "no_copy": 1}
+ ],
+ "links": [],
+ "modified": "2026-12-11 13:00:00",
+ "modified_by": "Administrator",
+ "module": "Item API",
+ "name": "POS Counter",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {"role": "System Manager", "read": 1, "write": 1, "create": 1, "delete": 1, "report": 1, "export": 1},
+  {"role": "POS Counter User", "read": 1}
+ ],
+ "sort_field": "creation",
+ "sort_order": "ASC",
+ "states": [],
+ "track_changes": 1
+}
